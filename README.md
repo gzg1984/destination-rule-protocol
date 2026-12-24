@@ -26,6 +26,12 @@ The protocol defines these action types:
 
 Image actions create a separate output file. The source and destination must differ, the destination must not already exist, and callers should constrain both paths to the destination root. The initial caller implementation supports JPEG and PNG input and output; the output extension selects JPEG or PNG encoding. These operations only transform pixels as specified and do not infer framing, crop regions, or target dimensions.
 
+## Action ordering
+
+The order of actions in each `PlanItem.Actions` slice is significant. A caller must preserve that order and execute the selected actions sequentially in their original relative order; it must not reorder or run them in parallel. This ordering applies within one plan item only; the protocol does not define an execution order across `Plan.Items`.
+
+Ordering is not a dependency or transaction guarantee. It does not imply that a later action may rely on an earlier action's output or path changes, nor that later actions are skipped when an earlier action fails. Callers define failure handling and must validate the complete selected action set according to their execution model. Actions that require prerequisites need explicit dependency semantics beyond this ordering contract.
+
 ## Versioning
 
 The Go module's semantic version controls source compatibility of this protocol. `Metadata.Version` controls the rule implementation and baseline compatibility; do not treat the two versions as interchangeable.
