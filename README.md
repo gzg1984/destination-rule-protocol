@@ -20,3 +20,7 @@ A rule module implements `destinationrules.Module`:
 The Go module's semantic version controls source compatibility of this protocol. `Metadata.Version` controls the rule implementation and baseline compatibility; do not treat the two versions as interchangeable.
 
 The initial module path is `github.com/gzg1984/destination-rule-protocol`. Publish a tagged Go module version before other projects depend on it.
+
+The initial API release is `v0.1.0`. Status and action strings should use the
+`PlanItemStatus*` and `ActionType*` constants rather than introducing caller-
+specific spellings.
