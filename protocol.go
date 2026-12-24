@@ -13,7 +13,16 @@ const (
 	PlanItemStatusUnsupported = "unsupported"
 	PlanItemStatusBlocked     = "blocked"
 
-	ActionTypeMove = "move"
+	ActionTypeMove        = "move"
+	ActionTypeImageCrop   = "image_crop"
+	ActionTypeImageResize = "image_resize"
+	ActionTypeImagePad    = "image_pad"
+
+	ImageCropModeCenter    = "center"
+	ImageCropModeRectangle = "rectangle"
+
+	ImagePadColorBlack = "black"
+	ImagePadColorWhite = "white"
 )
 
 // Metadata identifies a rule module and describes the target it supports.
@@ -67,11 +76,46 @@ type PlanItem struct {
 // Action is a proposed filesystem operation. The caller must validate and
 // approve it before execution.
 type Action struct {
-	Type        string
-	Title       string
-	Details     string
-	Source      string
-	Destination string
+	Type           string
+	Title          string
+	Details        string
+	Source         string
+	Destination    string
+	ImageTransform *ImageTransform
+}
+
+// ImageTransform contains parameters for exactly one image action. The action
+// Type determines which option must be set.
+type ImageTransform struct {
+	Crop   *ImageCropOptions   `json:"crop,omitempty"`
+	Resize *ImageResizeOptions `json:"resize,omitempty"`
+	Pad    *ImagePadOptions    `json:"pad,omitempty"`
+}
+
+// ImageCropOptions crops an image without resizing it. Width and Height are
+// the crop dimensions. Rectangle mode also uses X and Y from the source
+// image's top-left corner; center mode requires X and Y to be zero.
+type ImageCropOptions struct {
+	Mode   string `json:"mode"`
+	X      int    `json:"x,omitempty"`
+	Y      int    `json:"y,omitempty"`
+	Width  int    `json:"width"`
+	Height int    `json:"height"`
+}
+
+// ImageResizeOptions resizes an image to exact dimensions and may change its
+// aspect ratio.
+type ImageResizeOptions struct {
+	Width  int `json:"width"`
+	Height int `json:"height"`
+}
+
+// ImagePadOptions places the full source image centered on a solid-color
+// canvas. Canvas dimensions must be at least as large as the source.
+type ImagePadOptions struct {
+	Width  int    `json:"width"`
+	Height int    `json:"height"`
+	Color  string `json:"color"`
 }
 
 // ErrNotFound indicates that a module does not recognize the requested
