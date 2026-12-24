@@ -23,8 +23,11 @@ The protocol defines these action types:
 - `image_crop`: create a cropped image. `ImageTransform.Crop` is required. `Mode` is `center` or `rectangle`; both use `Width` and `Height` as crop dimensions. Rectangle mode additionally uses pixel coordinates `X` and `Y` relative to the source image's top-left corner. Center mode requires both coordinates to be zero.
 - `image_resize`: create an image at the exact `Width` and `Height` in `ImageTransform.Resize`; aspect ratio may change.
 - `image_pad`: create a larger canvas with the source centered on it. `ImageTransform.Pad` supplies canvas `Width`, `Height`, and `Color` (`black` or `white`); the canvas cannot be smaller than the source.
+- `delete_duplicate`: propose deleting one duplicate while retaining the other. `Action.DuplicateFiles` must provide both `KeepPath` and `DeletePath`; the caller must independently verify that both files are true duplicates before deletion. A rule's proposal alone is never sufficient authorization to delete.
 
 Image actions create a separate output file. The source and destination must differ, the destination must not already exist, and callers should constrain both paths to the destination root. The initial caller implementation supports JPEG and PNG input and output; the output extension selects JPEG or PNG encoding. These operations only transform pixels as specified and do not infer framing, crop regions, or target dimensions.
+
+Duplicate-file actions identify the exact path to preserve and the exact path to remove. The caller must validate both paths, verify their contents using its own duplicate policy, and repeat that verification immediately before deletion. If the caller supports rollback, it can restore the deleted path by copying from `KeepPath`, but only after verifying that the retained file still matches the originally verified content.
 
 ## Action ordering
 

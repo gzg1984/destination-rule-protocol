@@ -13,10 +13,11 @@ const (
 	PlanItemStatusUnsupported = "unsupported"
 	PlanItemStatusBlocked     = "blocked"
 
-	ActionTypeMove        = "move"
-	ActionTypeImageCrop   = "image_crop"
-	ActionTypeImageResize = "image_resize"
-	ActionTypeImagePad    = "image_pad"
+	ActionTypeMove            = "move"
+	ActionTypeImageCrop       = "image_crop"
+	ActionTypeImageResize     = "image_resize"
+	ActionTypeImagePad        = "image_pad"
+	ActionTypeDeleteDuplicate = "delete_duplicate"
 
 	ImageCropModeCenter    = "center"
 	ImageCropModeRectangle = "rectangle"
@@ -82,6 +83,14 @@ type Action struct {
 	Source         string
 	Destination    string
 	ImageTransform *ImageTransform
+	DuplicateFiles *DuplicateFiles `json:"duplicate_files,omitempty"`
+}
+
+// DuplicateFiles identifies the file that must be preserved and the duplicate
+// file proposed for deletion.
+type DuplicateFiles struct {
+	KeepPath   string `json:"keep_path"`
+	DeletePath string `json:"delete_path"`
 }
 
 // ImageTransform contains parameters for exactly one image action. The action
